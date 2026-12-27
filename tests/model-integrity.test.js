@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('optimized GLB has valid aligned accessors and triangle indices', () => {
-  const file = fs.readFileSync(path.join(__dirname, '..', 'assets', 'bmw-m4.optimized.glb'));
+for (const name of ['bmw-m4.optimized.glb', 'bmw-m4.mobile.glb']) test(name + ' has valid aligned accessors and triangle indices', () => {
+  const file = fs.readFileSync(path.join(__dirname, '..', 'assets', name));
   const jsonLength = file.readUInt32LE(12);
   const gltf = JSON.parse(file.subarray(20, 20 + jsonLength));
   const binary = file.subarray(28 + jsonLength);

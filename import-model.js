@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
+import liveryColors from './livery-colors.cjs';
+const { composeLivery } = liveryColors;
 
 // GLB files are read locally. Named movable parts are adapted when available.
 export async function importModel(buffer) {
@@ -96,7 +98,12 @@ export async function importModel(buffer) {
     if (/caliper/i.test(names)) object.userData.component = 'brakes';
     if (/meshesm8rim/i.test(names)) object.userData.component = 'wheels';
     if (/meshesheadlight51/i.test(names)) object.userData.component = 'lights';
-    if (/mesheslivery\d/i.test(names)) materials.forEach((m) => { if (m.map) wrapMaterials.set(m, null); });
+    if (/mesheslivery\d/i.test(names)) materials.forEach((m) => {
+      if (m.map && !wrapMaterials.has(m)) {
+        m.userData.originalPaintMap = m.map;
+        wrapMaterials.set(m, { original: m.map });
+      }
+    });
     const front = /mesheslight51|meshesled111/i.test(names);
     const rear = /meshesredlight|meshestail71/i.test(names);
     if (front || rear) {
@@ -135,10 +142,17 @@ export async function importModel(buffer) {
   }
   function updateWrap() {
     wrapMaterials.forEach((data, material) => {
-      material.visible = showWrap;
-      if (!showWrap) return;
-      if (!data) {
-        const original = material.map, image = original.image;
+      // These meshes are part of the body, even when the livery is disabled.
+      material.visible = true;
+      material.metalness = .58;
+      material.roughness = .26;
+      if (!showWrap) {
+        if (material.map) { material.map = null; material.needsUpdate = true; }
+        material.color.set(paintColor);
+        return;
+      }
+      if (!data.texture) {
+        const original = data.original, image = original.image;
         if (!image?.width || !image?.height) return;
         const canvas = document.createElement('canvas');
         const limit = matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
@@ -154,26 +168,13 @@ export async function importModel(buffer) {
         texture.wrapS = original.wrapS; texture.wrapT = original.wrapT;
         texture.repeat.copy(original.repeat); texture.offset.copy(original.offset);
         texture.rotation = original.rotation; texture.center.copy(original.center);
-        material.userData.originalPaintMap = original;
-        material.map = texture; material.color.set(0xffffff);
-        material.metalness = .58; material.roughness = .26;
-        material.needsUpdate = true;
-        data = { context, source, output, texture };
-        wrapMaterials.set(material, data);
+        Object.assign(data, { context, source, output, texture });
       }
+      if (material.map !== data.texture) { material.map = data.texture; material.needsUpdate = true; }
+      material.color.set(0xffffff);
       const rgb = Number.parseInt(paintColor.slice(1), 16);
       const tint = [(rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255];
-      const src = data.source.data, dst = data.output.data;
-      for (let i=0; i<src.length; i+=4) {
-        const high = Math.max(src[i],src[i+1],src[i+2]), low = Math.min(src[i],src[i+1],src[i+2]);
-        if (showWrap && high-low > 35) {
-          dst[i]=src[i]; dst[i+1]=src[i+1]; dst[i+2]=src[i+2];
-        } else {
-          const shade = high-low > 35 ? 1 : Math.min(1, (src[i]+src[i+1]+src[i+2])/663);
-          dst[i]=tint[0]*shade; dst[i+1]=tint[1]*shade; dst[i+2]=tint[2]*shade;
-        }
-        dst[i+3]=src[i+3];
-      }
+      composeLivery(data.source.data, data.output.data, tint);
       data.context.putImageData(data.output,0,0);
       data.texture.needsUpdate = true;
     });

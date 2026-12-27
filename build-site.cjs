@@ -7,7 +7,7 @@ const origin = configured && (/^https?:\/\//i.test(configured) ? configured : 'h
 fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
 const files = [
   'index.html', 'studio.html', 'styles.css', 'details.css', 'mobile.css',
-  'service-estimate.css', 'studio.css', 'cars.js', 'app.js', 'service-estimate.js', 'studio-bundle.js',
+  'service-estimate.css', 'studio.css', 'cars.js', 'app.js', 'service-estimate.js', 'studio-app.js',
 ];
 for (const name of files) {
   const source = path.join(root, name), destination = path.join(out, name);
@@ -18,7 +18,7 @@ for (const name of files) {
   } else fs.copyFileSync(source, destination);
 }
 for (const name of fs.readdirSync(path.join(root, 'assets'))) {
-  if (!/\.(jpg|svg|ttf|css)$/i.test(name) && name !== 'bmw-m4.optimized.glb') continue;
+  if (!/\.(jpg|svg|ttf|css)$/i.test(name) && !['bmw-m4.optimized.glb', 'bmw-m4.mobile.glb'].includes(name)) continue;
   fs.copyFileSync(path.join(root, 'assets', name), path.join(out, 'assets', name));
 }
 console.log('Готово: dist' + (origin ? ' · ' + origin : ' · SITE_URL не задан, ссылки превью относительные'));

@@ -14,8 +14,8 @@
   <title>BMW M4 Competition · 3D-студия Aurel Motors</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="studio.css">
-  <script src="studio-bundle.js" defer></script>
+  <link rel="stylesheet" href="studio.css?v=mobile-model-2">
+  <script src="studio-app.js?v=mobile-model-4" defer></script>
 </head>
 <body>
   <header class="studio-header">
@@ -30,6 +30,10 @@
       <div id="hotspots" class="hotspots" aria-label="Интерактивные точки осмотра"></div>
       <div class="tour-progress" aria-hidden="true"><span></span></div>
       <div class="load-indicator" aria-hidden="true"></div>
+      <div class="model-loading" role="status">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span>Загружаем BMW M4…<small>Подготавливаем 3D-модель</small></span>
+      </div>
       <div class="view-presets" aria-label="Ракурс камеры">
         <button type="button" data-view="front" aria-pressed="true">Перед</button>
         <button type="button" data-view="side" aria-pressed="false">Профиль</button>

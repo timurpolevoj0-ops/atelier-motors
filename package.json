@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/*.test.js",
-    "build:studio": "esbuild studio.js --bundle --format=iife --alias:three=./vendor/three/three.module.js --outfile=studio-bundle.js --minify",
+    "build:studio": "esbuild studio.js --bundle --format=iife --alias:three=./vendor/three/three.module.js --outfile=studio-app.js --minify",
+    "build:model:mobile": "node build-mobile-model.cjs",
     "build:site": "npm run build:studio && node build-site.cjs"
   },
   "devDependencies": {

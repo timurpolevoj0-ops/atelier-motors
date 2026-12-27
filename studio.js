@@ -45,7 +45,7 @@ const parts = [
   ['Крышка багажника', '1 шт. · кузов', 172000, [-1.95, 1, 0]],
 ];
 const money = (value) => new Intl.NumberFormat('ru-RU').format(value) + ' ₽';
-let model, renderer, camera, controls, scene, cameraTween, activePart = -1;
+let model, renderer, camera, controls, scene, cameraTween, activePart = -1, sceneReady = false;
 let currentColor = 0;
 let studioLight = 'showroom', lightRig;
 let exposure = 0, showHotspots = true, tour = null, noticeTimer, cabinView = false;
@@ -307,16 +307,39 @@ function installModel(next) {
   else $('#color-name').textContent = 'Цвет задан материалами файла';
   resetCamera();
 }
+const lowDetail = matchMedia('(pointer: coarse)').matches || innerWidth <= 850 ||
+  new URLSearchParams(location.search).get('quality') === 'low';
 async function getShowroomBinary(localFile) {
   if (localFile instanceof File) return localFile.arrayBuffer();
   if (location.protocol === 'file:') {
     throw new Error('Для загрузки модели запустите локальный сервер или выберите GLB.');
   }
-  const response = await fetch('./assets/bmw-m4.optimized.glb');
-  if (!response.ok) throw new Error('Model unavailable');
-  return response.arrayBuffer();
+  const files = lowDetail
+    ? ['./assets/bmw-m4.mobile.glb?v=3', './assets/bmw-m4.optimized.glb']
+    : ['./assets/bmw-m4.optimized.glb'];
+  let lastError;
+  for (const file of files) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000);
+    try {
+      const response = await fetch(file, { signal: controller.signal });
+      if (!response.ok) throw new Error('Model unavailable: ' + response.status);
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength < 20 || new DataView(buffer).getUint32(0, true) !== 0x46546c67) {
+        throw new Error('Invalid GLB response');
+      }
+      return buffer;
+    } catch (error) {
+      lastError = error;
+      if (error.name === 'AbortError' || error instanceof TypeError) throw error;
+    } finally { clearTimeout(timeout); }
+  }
+  throw lastError || new Error('Model unavailable');
 }
+let loadingModel = false;
 async function loadShowroomModel(localFile) {
+  if (loadingModel) return;
+  loadingModel = true;
   document.title = 'BMW M4 Competition · 3D-студия Aurel Motors';
   const status = $('#import-status');
   status.textContent = 'Загрузка BMW M4…';
@@ -327,6 +350,7 @@ async function loadShowroomModel(localFile) {
   $('#webgl-message').hidden = true;
   try {
     const next = await importModel(await getShowroomBinary(localFile));
+    if (renderer.getContext().isContextLost()) throw new Error('Graphics context lost');
     installModel(next);
     viewport.classList.remove('is-loading');
     viewport.classList.add('is-ready');
@@ -342,10 +366,14 @@ async function loadShowroomModel(localFile) {
     $('#webgl-message').hidden = false;
     console.warn('Не удалось загрузить модель из проекта', error);
   } finally {
+    loadingModel = false;
     viewport.setAttribute('aria-busy', 'false');
   }
 }
-$('#retry-model').addEventListener('click', () => loadShowroomModel());
+$('#retry-model').addEventListener('click', () => {
+  if (!sceneReady || !renderer || renderer.getContext().isContextLost()) { location.reload(); return; }
+  loadShowroomModel();
+});
 $('#local-model').addEventListener('change', event => {
   const file = event.target.files[0];
   if (file) loadShowroomModel(file);
@@ -671,25 +699,49 @@ function makeStage() {
   scene.add(ground, stage);
 }
 function initScene() {
-  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
+  const mobile = lowDetail;
   renderer = new THREE.WebGLRenderer({ antialias: !mobile, alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1 : 1.75));
   renderer.shadowMap.enabled = !mobile;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
   host.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    viewport.classList.add('is-error');
+    viewport.classList.remove('is-ready', 'is-loading');
+    $('#webgl-error').textContent = 'Графика была остановлена устройством. Повторите загрузку модели.';
+    $('#retry-model').hidden = false;
+    $('#webgl-message').hidden = false;
+    $('#import-status').textContent = 'Графика остановлена';
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    viewport.classList.remove('is-error');
+    if (model) {
+      viewport.classList.add('is-ready');
+      $('#webgl-message').hidden = true;
+      $('#import-status').textContent = '3D-модель готова к осмотру';
+    }
+    invalidate();
+  });
   renderer.domElement.setAttribute('aria-label', '3D-модель автомобиля. Используйте мышь или сенсор для вращения.');
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, .04, .1, 100, { size: mobile ? 128 : 256 });
-  scene.environment = environment.texture;
-  scene.environmentIntensity = .85;
-  room.dispose();
-  pmrem.dispose();
+  let pmrem, room;
+  try {
+    pmrem = new THREE.PMREMGenerator(renderer);
+    room = new RoomEnvironment();
+    const environment = pmrem.fromScene(room, .04, .1, 100, { size: mobile ? 64 : 256 });
+    scene.environment = environment.texture;
+    scene.environmentIntensity = .85;
+  } catch (error) {
+    console.warn('Студийное окружение недоступно, используется обычный свет', error);
+  } finally {
+    room?.dispose();
+    pmrem?.dispose();
+  }
   const ambient = new THREE.HemisphereLight(0xd8eaff, 0x65727c, 1.3);
   scene.add(ambient);
   const key = new THREE.DirectionalLight(0xffe6c4, 3);
@@ -813,6 +865,7 @@ function initScene() {
     }
     requestAnimationFrame(frame);
   }
+  sceneReady = true;
   requestAnimationFrame(frame);
 }
 try { initScene(); loadShowroomModel(); }
@@ -820,7 +873,7 @@ catch (error) {
   const message = $('#webgl-message');
   message.hidden = false;
   $('#webgl-error').textContent = '3D-графика недоступна в этом браузере. Попробуйте современный браузер с аппаратным ускорением.';
-  $('#retry-model').hidden = true;
+  $('#retry-model').hidden = false;
   viewport.classList.remove('is-loading');
   viewport.classList.add('is-error');
   viewport.setAttribute('aria-busy', 'false');
