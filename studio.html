@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10151b">
+  <title>BMW M4 Competition · 3D-студия Aurel Motors</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio-bundle.js" defer></script>
+</head>
+<body>
+  <header class="studio-header">
+    <a class="studio-brand" href="index.html#collection"><svg viewBox="0 0 42 46" aria-hidden="true"><path d="M3 41 21 4l18 37M10 41l11-23 11 23M15 33h12" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>AUREL<small>MOTORS</small></span></a>
+    <span class="header-divider"></span><span class="studio-name">3D-студия</span>
+    <a class="back-link" href="index.html#collection">← <span>В каталог</span></a>
+  </header>
+  <main class="studio-layout">
+    <section class="viewport is-loading" aria-label="Интерактивная 3D-модель автомобиля" aria-busy="true">
+      <div class="stage-heading"><div class="stage-kicker"><span></span> AUREL / 3D SHOWROOM</div><h1 id="model-title">BMW M4 <em>G82</em></h1><p id="model-subtitle">Competition · 2021</p><p class="stage-state" id="stage-state" aria-live="polite">Осмотр 360°</p></div>
+      <div id="canvas-host" class="canvas-host"></div>
+      <div id="hotspots" class="hotspots" aria-label="Интерактивные точки осмотра"></div>
+      <div class="tour-progress" aria-hidden="true"><span></span></div>
+      <div class="load-indicator" aria-hidden="true"></div>
+      <div class="view-presets" aria-label="Ракурс камеры">
+        <button type="button" data-view="front" aria-pressed="true">Перед</button>
+        <button type="button" data-view="side" aria-pressed="false">Профиль</button>
+        <button type="button" data-view="rear" aria-pressed="false">Сзади</button>
+        <button type="button" data-view="top" aria-pressed="false">Сверху</button>
+        <button type="button" data-view="cabin" aria-pressed="false">Салон</button>
+      </div>
+      <div id="webgl-message" class="webgl-message" hidden><p id="webgl-error"></p><button type="button" id="retry-model">Повторить загрузку</button></div>
+      <div class="stage-controls">
+        <div class="drag-hint"><span class="orbit-icon">↻</span><span>Перетаскивайте для вращения<small>Колесо мыши или жест двумя пальцами — масштаб</small></span></div>
+        <div class="camera-buttons">
+          <button type="button" id="touch-mode" aria-pressed="false" title="Включить вращение во всех направлениях">Крутить</button>
+          <button type="button" id="zoom-out" aria-label="Отдалить">−</button>
+          <button type="button" id="zoom-in" aria-label="Приблизить">+</button>
+          <button type="button" id="rotate" aria-pressed="false" title="Автовращение">↻ <span>Авто</span></button>
+          <button type="button" id="tour" aria-pressed="false" title="Автоматический обзор">▶ <span>Обзор</span></button>
+          <button type="button" id="toggle-hotspots" aria-pressed="true" title="Показать или скрыть метки" aria-label="Метки">◉ <span>Метки</span></button>
+          <button type="button" id="snapshot" title="Сохранить кадр PNG" aria-label="Сохранить кадр PNG">▣</button>
+          <button type="button" id="reset-camera" title="Сбросить ракурс">◎ <span>Сброс</span></button>
+          <button type="button" id="more-tools" aria-expanded="false" title="Дополнительные инструменты">Ещё</button>
+          <button type="button" id="fullscreen" title="На весь экран" aria-label="На весь экран">⛶</button>
+        </div>
+      </div>
+      <p class="stage-notice" id="stage-notice" role="status"></p>
+      <aside class="component-card" id="component-card" aria-label="Характеристики узла" hidden>
+        <button type="button" class="component-close" id="component-close" aria-label="Закрыть характеристики узла">×</button>
+        <p class="component-kicker" id="component-category"></p>
+        <h2 id="component-title"></h2>
+        <p class="component-description" id="component-description"></p>
+        <div class="component-variants" id="component-variants" hidden></div>
+        <div class="component-specs" id="component-specs"></div>
+        <button type="button" class="component-action" id="component-action" hidden></button>
+        <a id="component-source" target="_blank" rel="noopener">Источник BMW M ↗</a>
+        <p class="component-note" id="component-note">Данные серийной модели 2021 года. Метки расположены приблизительно.</p>
+      </aside>
+    </section>
+    <aside class="panel">
+      <div class="panel-top"><span class="live-dot"></span> Интерактивный осмотр</div>
+      <p class="mobile-gesture-hint">Свайп вбок вращает модель. Для свободного вращения и масштаба двумя пальцами нажмите «Крутить».</p>
+      <div class="import-box">
+        <p class="model-badge"><span></span> BMW M4 Competition · G82</p>
+        <p id="import-status" role="status">Загрузка 3D-модели…</p>
+        <div id="model-credit"><a href="https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b" target="_blank" rel="noopener">BMW M4 · SRT Performance ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0 ↗</a></div>
+      </div>
+      <div class="panel-tabs" role="tablist" aria-label="Разделы студии">
+        <button type="button" role="tab" id="tab-controls" aria-controls="controls-panel" aria-selected="true" data-tab="controls">Осмотр</button>
+        <button type="button" role="tab" id="tab-specs" aria-controls="specs-panel" aria-selected="false" data-tab="specs">Характеристики</button>
+        <button type="button" role="tab" id="tab-parts" aria-controls="parts-panel" aria-selected="false" data-tab="parts">Детали</button>
+      </div>
+      <div class="panel-content">
+        <section id="controls-panel" role="tabpanel" aria-labelledby="tab-controls">
+          <h2>Узлы автомобиля</h2><p class="panel-caption">Выберите узел или нажмите на метку на машине.</p>
+          <div class="studio-presets" id="component-shortcuts">
+            <button type="button" data-component="engine">Двигатель</button>
+            <button type="button" data-component="brakes">Тормоза</button>
+            <button type="button" data-component="wheels">Колёса</button>
+            <button type="button" data-component="suspension">Подвеска</button>
+            <button type="button" data-component="transmission">Коробка передач</button>
+            <button type="button" data-component="exhaust">Выхлоп</button>
+            <button type="button" data-component="steering">Рулевое управление</button>
+            <button type="button" data-component="lights">Оптика</button>
+          </div>
+          <div class="panel-rule"></div>
+          <h2>Сценарии осмотра</h2><p class="panel-caption">Быстро переключайте положение кузова и свет.</p>
+          <div class="studio-presets" id="studio-presets">
+            <button type="button" data-preset="exterior">Экстерьер</button>
+            <button type="button" data-preset="body">Кузов</button>
+            <button type="button" data-preset="lights">Свет</button>
+          </div>
+          <div class="panel-rule"></div>
+          <h2>Свет в студии</h2><p class="panel-caption">Выберите атмосферу для осмотра.</p>
+          <div class="studio-presets" id="studio-lighting">
+            <button type="button" data-light="showroom" aria-pressed="true">Студия</button>
+            <button type="button" data-light="sunset" aria-pressed="false">Тёплый</button>
+            <button type="button" data-light="night" aria-pressed="false">Ночь</button>
+          </div>
+          <label class="exposure-control" for="exposure">Экспозиция <output id="exposure-value">0 EV</output></label>
+          <input class="studio-range" id="exposure" type="range" min="-1" max="1" step="0.1" value="0">
+          <div class="panel-rule"></div>
+          <h2>Цвет кузова</h2><p class="panel-caption" id="color-name">Сапфировый синий</p>
+          <div class="swatches" id="swatches"></div>
+          <div class="panel-rule"></div>
+          <h2>Управление</h2><p class="panel-caption">Открывайте панели и включайте свет переключателями.</p>
+          <div class="switch-list" id="switch-list"></div>
+          <details class="panel-adjustments">
+            <summary>Точный угол открытия</summary>
+            <p class="panel-caption">Регулируйте каждую панель независимо.</p>
+            <div id="panel-sliders"></div>
+          </details>
+          <button type="button" class="outline-button" id="close-all">Закрыть панели и выключить свет</button>
+          <div class="studio-save">
+            <button type="button" class="outline-button" id="save-config">Сохранить конфигурацию</button>
+            <button type="button" class="outline-button" id="load-config" disabled>Восстановить</button>
+            <p id="config-status" role="status">Конфигурация хранится в этом браузере.</p>
+          </div>
+          <details class="studio-help"><summary>Подсказки по управлению</summary><p>Перетаскивайте модель для вращения. На телефоне используйте два пальца для масштаба. Клавиши 1, 2 и 3 меняют ракурс, Esc закрывает панели.</p></details>
+        </section>
+        <section id="specs-panel" role="tabpanel" aria-labelledby="tab-specs" hidden>
+          <h2>Технические данные</h2><p class="panel-caption" id="spec-model">BMW M4 Competition G82</p>
+          <div class="spec-hero"><strong>510</strong><span>л. с.</span></div>
+          <div class="spec-list">
+            <div><span>Двигатель</span><strong>3.0 I6 TwinPower</strong></div>
+            <div><span>Крутящий момент</span><strong>650 Н·м</strong></div>
+            <div><span>0–100 км/ч</span><strong>3,9 с</strong></div>
+            <div><span>Привод</span><strong>Задний</strong></div>
+            <div><span>Коробка</span><strong>8-ступ. автомат</strong></div>
+            <div><span>Кузов</span><strong>Купе</strong></div>
+            <div><span>Длина</span><strong>4 794 мм</strong></div>
+          </div>
+        </section>
+        <section id="parts-panel" role="tabpanel" aria-labelledby="tab-parts" hidden>
+          <h2>Стоимость деталей</h2><p class="panel-caption">Ориентировочные цены для демонстрации.</p>
+          <div class="parts-list" id="parts-list"></div>
+          <div class="parts-estimate">
+            <h2>Подбор деталей</h2>
+            <p class="panel-caption">Выберите деталь в списке, затем добавьте её в расчёт.</p>
+            <button type="button" class="outline-button" id="toggle-part" disabled>Выберите деталь</button>
+            <div id="parts-selected"></div>
+            <div class="parts-total"><span>Итого</span><strong id="parts-total">0 ₽</strong></div>
+            <button type="button" class="outline-button" id="clear-parts" disabled>Очистить подбор</button>
+          </div>
+        </section>
+      </div>
+      <p class="studio-note" id="studio-note">Модель BMW M4 от SRT Performance. Панели адаптированы для интерактивного осмотра. Цены приведены для примера.</p>
+    </aside>
+  </main>
+</body>
+</html>

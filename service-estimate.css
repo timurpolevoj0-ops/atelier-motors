@@ -1,0 +1,49 @@
+.estimator { background: radial-gradient(ellipse at 95% 0%, #d8e2de 0%, transparent 42%), #eeece4; }
+.service-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; }
+.estimate-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .75fr); gap: clamp(18px, 3vw, 46px); align-items: start; }
+.estimate-options { padding: clamp(18px, 3vw, 36px); border: 1px solid #d5d0c3; border-radius: 14px; background: rgba(255,255,255,.42); }
+.estimate-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.estimate-fieldset + .estimate-fieldset { margin-top: 30px; padding-top: 23px; border-top: 1px solid #d8d2c4; }
+.estimate-fieldset legend { padding: 0; color: #242820; font-weight: 700; font-size: 19px; }
+.estimate-fieldset legend span { margin-right: 7px; color: #806334; font-size: 12px; letter-spacing: .12em; }
+.vehicle-classes, .estimate-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+.vehicle-classes button, .estimate-presets button { border: 1px solid #c9c4b5; border-radius: 7px; padding: 9px 14px; background: transparent; color: #55574b; font-size: 13px; font-weight: 700; transition: background .2s, color .2s, border-color .2s; }
+.vehicle-classes button[aria-pressed="true"], .estimate-presets button[aria-pressed="true"] { border-color: #8c7449; background: #e4d8be; color: #594325; }
+.vehicle-classes button:hover, .estimate-presets button:hover { border-color: #8c7449; }
+.estimate-presets { margin: 0 0 14px; }
+.estimate-presets button { padding: 6px 10px; font-size: 12px; }
+.estimate-services { display: grid; gap: 8px; }
+.estimate-service { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 1px solid #d5d0c4; border-radius: 9px; background: #f7f5ee; color: #292b24; text-align: left; transition: background .2s, border-color .2s, transform .2s; }
+.estimate-service:hover { border-color: #a38b60; transform: translateX(2px); }
+.estimate-service[aria-pressed="true"] { background: #e7dfcc; border-color: #a58c61; }
+.estimate-check { display: grid; place-items: center; flex: 0 0 23px; height: 23px; border: 1px solid #b5b1a3; border-radius: 6px; color: transparent; }
+.estimate-service[aria-pressed="true"] .estimate-check { color: #28251c; background: #c9ab78; border-color: #ad8b53; }
+.estimate-service-name { flex: 1; min-width: 0; }
+.estimate-service-name strong, .estimate-service-name small, .estimate-service-price small { display: block; }
+.estimate-service-name strong { font-size: 14px; }
+.estimate-service-name small, .estimate-service-price small { margin-top: 3px; color: #696b5d; font-size: 11px; font-weight: 500; }
+.estimate-service-price { text-align: right; white-space: nowrap; font-size: 14px; font-weight: 700; }
+.estimate-summary { position: sticky; top: 100px; padding: clamp(20px, 2.5vw, 34px); border: 1px solid #44504b; border-radius: 14px; color: #f4f0e5; background: radial-gradient(ellipse at 100% 0%, #374842, transparent 58%), #202620; box-shadow: 0 14px 35px #2228201a; }
+.estimate-summary-top { display: flex; align-items: center; gap: 8px; color: #d4bc8e; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .15em; }
+.estimate-live { width: 8px; height: 8px; background: #91c6aa; border-radius: 50%; box-shadow: 0 0 10px #91c6aa88; }
+.estimate-total { margin-top: 17px; font-size: clamp(30px, 3.6vw, 54px); font-weight: 700; letter-spacing: -.06em; line-height: 1.1; }
+.estimate-duration, .estimate-disclaimer { color: #b6b9aa; font-size: 13px; line-height: 1.5; }
+.estimate-duration { margin-top: 5px; }
+.estimate-selected { margin: 20px 0; border-top: 1px solid #485047; }
+.estimate-selected > div { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid #485047; font-size: 12px; }
+.estimate-selected strong { white-space: nowrap; color: #ddc69b; }
+.estimate-selected p { padding: 12px 0; color: #b6b9aa; font-size: 13px; }
+.estimate-summary .button { width: 100%; }
+.estimate-summary .button:disabled { opacity: .5; cursor: not-allowed; }
+.estimate-reset { display: block; margin: 10px auto; padding: 5px; background: none; border: 0; color: #d4bc8e; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.estimate-disclaimer { margin-top: 12px; font-size: 11px; }
+@media (max-width: 760px) {
+  .estimate-layout { grid-template-columns: 1fr; }
+  .estimate-summary { position: static; }
+  .estimate-service { gap: 8px; padding: 10px 8px; }
+  .estimate-service-name small { display: none; }
+  .estimate-service-price { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .estimate-service, .vehicle-classes button, .estimate-presets button { transition: none; }
+}
