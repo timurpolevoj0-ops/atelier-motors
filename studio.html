@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10151b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BMW M4 Competition · 3D-студия Aurel Motors">
+  <meta property="og:description" content="Интерактивный осмотр BMW M4, управление кузовом и светом, характеристики узлов.">
+  <meta property="og:image" content="assets/bmw-m4.jpg">
+  <meta property="og:url" content="./studio.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="assets/bmw-m4.jpg">
   <title>BMW M4 Competition · 3D-студия Aurel Motors</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/fonts.css">
@@ -30,11 +37,17 @@
         <button type="button" data-view="top" aria-pressed="false">Сверху</button>
         <button type="button" data-view="cabin" aria-pressed="false">Салон</button>
       </div>
-      <div id="webgl-message" class="webgl-message" hidden><p id="webgl-error"></p><button type="button" id="retry-model">Повторить загрузку</button></div>
+      <div id="webgl-message" class="webgl-message" hidden>
+        <p id="webgl-error"></p>
+        <button type="button" id="retry-model">Повторить загрузку</button>
+        <label id="local-model-label" hidden>Выбрать GLB
+          <input id="local-model" type="file" accept=".glb,model/gltf-binary">
+        </label>
+      </div>
       <div class="stage-controls">
         <div class="drag-hint"><span class="orbit-icon">↻</span><span>Перетаскивайте для вращения<small>Колесо мыши или жест двумя пальцами — масштаб</small></span></div>
         <div class="camera-buttons">
-          <button type="button" id="touch-mode" aria-pressed="false" title="Включить вращение во всех направлениях">Крутить</button>
+          <button type="button" id="touch-mode" aria-pressed="false" title="Включить вращение во всех направлениях">Вращать</button>
           <button type="button" id="zoom-out" aria-label="Отдалить">−</button>
           <button type="button" id="zoom-in" aria-label="Приблизить">+</button>
           <button type="button" id="rotate" aria-pressed="false" title="Автовращение">↻ <span>Авто</span></button>
@@ -61,7 +74,7 @@
     </section>
     <aside class="panel">
       <div class="panel-top"><span class="live-dot"></span> Интерактивный осмотр</div>
-      <p class="mobile-gesture-hint">Свайп вбок вращает модель. Для свободного вращения и масштаба двумя пальцами нажмите «Крутить».</p>
+      <p class="mobile-gesture-hint">Для вращения и масштаба двумя пальцами нажмите «Вращать». Чтобы прокручивать страницу, нажмите «Прокрутка».</p>
       <div class="import-box">
         <p class="model-badge"><span></span> BMW M4 Competition · G82</p>
         <p id="import-status" role="status">Загрузка 3D-модели…</p>

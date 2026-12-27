@@ -16,7 +16,7 @@ test('engine and brake specifications include manufacturer sources', () => {
 });
 
 test('the model contains the engine and caliper materials used for selection', () => {
-  const file = fs.readFileSync(path.join(__dirname, '..', 'assets', 'bmw-m4.articulated.glb'));
+  const file = fs.readFileSync(path.join(__dirname, '..', 'assets', 'bmw-m4.optimized.glb'));
   const gltf = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString());
   const names = gltf.materials.map(material => material.name).join(' ');
   assert.match(names, /meshesengine51/i);

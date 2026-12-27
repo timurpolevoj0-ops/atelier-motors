@@ -318,6 +318,9 @@ menuToggle.addEventListener('click', () => {
   menuToggle.innerHTML = icon('close');
 });
 nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+document.addEventListener('pointerdown', event => {
+  if (nav.classList.contains('is-open') && !nav.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
+});
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
 window.addEventListener('resize', () => { if (window.innerWidth > 700) closeMenu(); });
 

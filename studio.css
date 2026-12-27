@@ -270,7 +270,7 @@ h2 { font-size: 21px; letter-spacing: -.04em; }
   .component-close { width: 38px; height: 38px; }
   .component-variants button, .component-action { min-height: 40px; }
 }
-@media (max-width: 700px) {
+@media (max-width: 850px) {
   #more-tools { display: block; }
   .camera-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
   .camera-buttons button { min-width: 0; min-height: 40px; padding: 5px 3px; font-size: 12px; }
@@ -285,4 +285,34 @@ h2 { font-size: 21px; letter-spacing: -.04em; }
 }
 @media (max-width: 850px) and (max-height: 520px) {
   .viewport { height: 300px; min-height: 280px; }
+}
+.viewport.expanded-stage {
+  position: fixed; inset: 0; z-index: 100; width: 100%; height: 100dvh;
+  min-height: 0; box-shadow: none;
+}
+body:has(.expanded-stage) { overflow: hidden; }
+#local-model-label { display: block; margin-top: 12px; font-size: 13px; }
+#local-model { display: block; max-width: 100%; margin-top: 6px; }
+@media (max-width: 850px), (pointer: coarse) {
+  .viewport:not(.touch-rotate) .canvas-host canvas { touch-action: pan-y pinch-zoom !important; }
+  .viewport.touch-rotate .canvas-host canvas { touch-action: none !important; }
+  .studio-header { padding-top: env(safe-area-inset-top); height: calc(62px + env(safe-area-inset-top)); }
+  .studio-brand, .back-link { min-height: 44px; display: inline-flex; align-items: center; }
+  .panel-tabs { position: static; }
+  .studio-range { min-height: 32px; }
+  .swatch { width: 40px; height: 40px; }
+  .component-card { z-index: 10; }
+  .component-close { width: 44px; height: 44px; }
+  .component-variants button, .component-action { min-height: 44px; }
+  .viewport:fullscreen .component-card, .viewport.expanded-stage .component-card { max-height: 48dvh; }
+}
+@media (max-width: 700px) {
+  .camera-buttons { grid-template-columns: minmax(78px, 1.65fr) repeat(4, minmax(0, 1fr)); }
+  .camera-buttons button { min-height: 44px; }
+  .view-presets { gap: 1px; }
+  .view-presets button { flex: 1; min-height: 40px; padding-inline: 3px; }
+  .stage-controls { bottom: max(8px, env(safe-area-inset-bottom)); }
+  .stage-heading { top: 12px; }
+  .stage-heading .stage-kicker { font-size: 9px; }
+  .viewport.expanded-stage .view-presets, .viewport:fullscreen .view-presets { bottom: 64px; }
 }

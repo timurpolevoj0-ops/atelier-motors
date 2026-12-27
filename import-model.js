@@ -135,13 +135,18 @@ export async function importModel(buffer) {
   }
   function updateWrap() {
     wrapMaterials.forEach((data, material) => {
+      material.visible = showWrap;
+      if (!showWrap) return;
       if (!data) {
         const original = material.map, image = original.image;
         if (!image?.width || !image?.height) return;
         const canvas = document.createElement('canvas');
-        canvas.width = image.width; canvas.height = image.height;
+        const limit = matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
+        const scale = Math.min(1, limit / Math.max(image.width, image.height));
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
         const context = canvas.getContext('2d', { willReadFrequently: true });
-        context.drawImage(image, 0, 0);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
         const source = context.getImageData(0, 0, canvas.width, canvas.height);
         const output = context.createImageData(canvas.width, canvas.height);
         const texture = new THREE.CanvasTexture(canvas);

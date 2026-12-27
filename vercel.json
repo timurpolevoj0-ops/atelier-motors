@@ -1,22 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "",
-  "outputDirectory": ".",
+  "buildCommand": "npm run build:site",
+  "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
     {
-      "source": "/assets/(bmw-m4.*\\.glb)",
+      "source": "/assets/bmw-m4.optimized.glb",
       "headers": [
         { "key": "Content-Type", "value": "model/gltf-binary" },
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
       ]
     },
     {
-      "source": "/(.*)\\.(jpg|svg|ttf|glb|js|css)",
+      "source": "/(.*)\\.(jpg|svg|ttf|js|css)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=604800" }
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
       ]
     }
   ]

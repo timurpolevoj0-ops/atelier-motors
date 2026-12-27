@@ -46,3 +46,28 @@
   .hero { min-height: 430px; }
   .hero-content { padding-block: 36px 100px; }
 }
+@media (max-width: 700px) {
+  html { scroll-padding-top: calc(70px + env(safe-area-inset-top)); }
+  .site-header { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .header-inner { width: calc(100% - var(--gutter) * 2); }
+  .header-book { min-height: 44px; }
+  .slide-arrows .round-button { width: 44px; height: 44px; }
+  .hero-bottom { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .hero-studio { min-height: 44px; }
+  .catalog-tools > * { min-width: 0; }
+  .catalog-sort select, .booking-form input, .booking-form select, .booking-form textarea { font-size: 16px; }
+  .compare-tray { max-width: calc(100% - 16px); bottom: max(8px, env(safe-area-inset-bottom)); }
+  body:has(.compare-tray:not([hidden])) .back-top { display: none; }
+  .modal { max-height: 90dvh; }
+  .modal-inner { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .estimate-service { min-height: 52px; }
+}
+@media (max-width: 360px) {
+  .hero-actions { flex-wrap: wrap; }
+  .hero h1 { font-size: clamp(40px, 12vw, 48px); }
+  .compare-preview { display: none; }
+}
+@media (pointer: coarse) {
+  .button, .filter, .menu-toggle { min-height: 44px; }
+  .car-card:hover { transform: none; }
+}

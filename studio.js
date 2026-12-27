@@ -113,6 +113,7 @@ function inspectComponent(key, side = 1, trigger = null, hitPoint = null) {
   };
   const [position, distance] = views[key];
   const target = new THREE.Vector3(...position), offset = new THREE.Vector3(...distance);
+  if (innerWidth <= 850) offset.multiplyScalar(1.3);
   if (hitPoint && (key === 'wheels' || key === 'brakes')) target.x = hitPoint.x;
   moveCamera(target.clone().add(offset), target);
 }
@@ -306,27 +307,16 @@ function installModel(next) {
   else $('#color-name').textContent = 'Цвет задан материалами файла';
   resetCamera();
 }
-async function getShowroomBinary() {
+async function getShowroomBinary(localFile) {
+  if (localFile instanceof File) return localFile.arrayBuffer();
   if (location.protocol === 'file:') {
-    if (!window.AurelShowroomModel) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = './assets/bmw-m4.local.js';
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-    }
-    const binary = atob(window.AurelShowroomModel);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes.buffer;
+    throw new Error('Для загрузки модели запустите локальный сервер или выберите GLB.');
   }
-  const response = await fetch('./assets/bmw-m4.articulated.glb');
+  const response = await fetch('./assets/bmw-m4.optimized.glb');
   if (!response.ok) throw new Error('Model unavailable');
   return response.arrayBuffer();
 }
-async function loadShowroomModel() {
+async function loadShowroomModel(localFile) {
   document.title = 'BMW M4 Competition · 3D-студия Aurel Motors';
   const status = $('#import-status');
   status.textContent = 'Загрузка BMW M4…';
@@ -336,7 +326,7 @@ async function loadShowroomModel() {
   viewport.setAttribute('aria-busy', 'true');
   $('#webgl-message').hidden = true;
   try {
-    const next = await importModel(await getShowroomBinary());
+    const next = await importModel(await getShowroomBinary(localFile));
     installModel(next);
     viewport.classList.remove('is-loading');
     viewport.classList.add('is-ready');
@@ -345,14 +335,22 @@ async function loadShowroomModel() {
     status.textContent = 'Не удалось загрузить BMW M4. Обновите страницу.';
     viewport.classList.remove('is-loading');
     viewport.classList.add('is-error');
-    $('#webgl-error').textContent = 'Не удалось загрузить 3D-модель.';
+    $('#webgl-error').textContent = location.protocol === 'file:'
+      ? 'Откройте студию через локальный сервер или выберите файл bmw-m4.optimized.glb.'
+      : 'Не удалось загрузить 3D-модель.';
+    $('#local-model-label').hidden = location.protocol !== 'file:';
     $('#webgl-message').hidden = false;
     console.warn('Не удалось загрузить модель из проекта', error);
   } finally {
     viewport.setAttribute('aria-busy', 'false');
   }
 }
-$('#retry-model').addEventListener('click', loadShowroomModel);
+$('#retry-model').addEventListener('click', () => loadShowroomModel());
+$('#local-model').addEventListener('change', event => {
+  const file = event.target.files[0];
+  if (file) loadShowroomModel(file);
+  event.target.value = '';
+});
 function moveCamera(position, target, { interior = false } = {}) {
   if (!camera || !controls) return;
   stopTour();
@@ -476,7 +474,7 @@ function setTouchMode(enabled) {
   touchRotate = enabled;
   viewport.classList.toggle('touch-rotate', enabled);
   const button = $('#touch-mode');
-  button.textContent = enabled ? 'Готово' : 'Крутить';
+  button.textContent = enabled ? 'Прокрутка' : 'Вращать';
   button.setAttribute('aria-pressed', String(enabled));
   button.title = enabled ? 'Вернуть прокрутку страницы' : 'Свободное вращение двумя пальцами';
 }
@@ -491,7 +489,7 @@ $('#touch-mode').addEventListener('click', () => setTouchMode(!touchRotate));
 $('#more-tools').addEventListener('click', () => setToolsOpen(!toolsOpen));
 window.addEventListener('resize', () => {
   if (innerWidth > 850 && !matchMedia('(pointer: coarse)').matches && touchRotate) setTouchMode(false);
-  if (innerWidth > 700 && toolsOpen) setToolsOpen(false);
+  if (innerWidth > 850 && toolsOpen) setToolsOpen(false);
 });
 $('#snapshot').addEventListener('click', () => {
   if (!renderer || !scene || !camera || !model) return;
@@ -598,10 +596,28 @@ $('#rotate').addEventListener('click', () => {
   $('#rotate').setAttribute('aria-pressed', String(controls.autoRotate));
 });
 $('#fullscreen').addEventListener('click', async () => {
+  if (viewport.classList.contains('expanded-stage')) {
+    viewport.classList.remove('expanded-stage');
+    $('#fullscreen').setAttribute('aria-label', 'На весь экран');
+    return;
+  }
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else if (viewport.requestFullscreen) await viewport.requestFullscreen();
-  } catch { /* Fullscreen is optional in embedded browsers. */ }
+    else throw new Error('Fullscreen unavailable');
+  } catch {
+    viewport.classList.add('expanded-stage');
+    $('#fullscreen').setAttribute('aria-label', 'Выйти из полноэкранного режима');
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  $('#fullscreen').setAttribute('aria-label', document.fullscreenElement ? 'Выйти из полноэкранного режима' : 'На весь экран');
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && viewport.classList.contains('expanded-stage')) {
+    viewport.classList.remove('expanded-stage');
+    $('#fullscreen').setAttribute('aria-label', 'На весь экран');
+  }
 });
 renderSwitches();
 selectColor(currentColor);
@@ -614,6 +630,23 @@ function makeStage() {
   platform.position.y = -.076;
   platform.receiveShadow = true;
   stage.add(platform);
+  if (matchMedia('(pointer: coarse)').matches || innerWidth < 700) {
+    // A soft contact shadow avoids a second geometry pass on mobile GPUs.
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+    gradient.addColorStop(0, 'rgba(0,0,0,.72)');
+    gradient.addColorStop(.55, 'rgba(0,0,0,.42)');
+    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, 128, 128);
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.8, 2.8),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false })
+    );
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = .002;
+    stage.add(shadow);
+  }
   for (const [radius, color, opacity] of [[3.32, 0x74afc1, .6], [3.39, 0xc3aa78, .65], [2.95, 0x718592, .24], [2.55, 0x718592, .16]]) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, .008, 6, 144), new THREE.MeshBasicMaterial({ color, transparent: true, opacity }));
     ring.rotation.x = Math.PI / 2;
@@ -641,7 +674,7 @@ function initScene() {
   const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
   renderer = new THREE.WebGLRenderer({ antialias: !mobile, alpha: true, powerPreference: mobile ? 'low-power' : 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.75));
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !mobile;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -652,7 +685,7 @@ function initScene() {
   camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, .04);
+  const environment = pmrem.fromScene(room, .04, .1, 100, { size: mobile ? 128 : 256 });
   scene.environment = environment.texture;
   scene.environmentIntensity = .85;
   room.dispose();
@@ -661,7 +694,7 @@ function initScene() {
   scene.add(ambient);
   const key = new THREE.DirectionalLight(0xffe6c4, 3);
   key.position.set(3, 7, 4);
-  key.castShadow = true;
+  key.castShadow = !mobile;
   key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 25 });
   key.shadow.bias = -.0004;
@@ -673,6 +706,7 @@ function initScene() {
   makeStage();
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = !reducedMotion;
+  if (mobile) controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
   controls.dampingFactor = .075;
   controls.minDistance = 3.2;
   controls.maxDistance = 15;
@@ -711,12 +745,25 @@ function initScene() {
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
   else window.addEventListener('resize', resize);
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
-  let down;
-  renderer.domElement.addEventListener('pointerdown', (event) => { down = [event.clientX, event.clientY]; });
-  renderer.domElement.addEventListener('pointercancel', () => { down = null; });
-  renderer.domElement.addEventListener('pointerup', (event) => {
-    if (!down || Math.hypot(event.clientX-down[0], event.clientY-down[1]) > 5) { down = null; return; }
+  // Let the page scroll normally until touch rotation is explicitly enabled.
+  // OrbitControls must not capture those pointers.
+  let down = null;
+  const pointers = new Set();
+  host.addEventListener('pointerdown', (event) => {
+    pointers.add(event.pointerId);
+    if (pointers.size === 1) down = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    else down = null;
+    if (event.pointerType === 'touch' && !touchRotate) event.stopPropagation();
+  }, true);
+  host.addEventListener('pointermove', (event) => {
+    if (down?.id === event.pointerId && Math.hypot(event.clientX-down.x, event.clientY-down.y) > (event.pointerType === 'touch' ? 12 : 5)) down = null;
+  }, true);
+  function finishPointer(event, cancelled = false) {
+    pointers.delete(event.pointerId);
+    if (cancelled || down?.id !== event.pointerId) { down = null; return; }
+    const tap = down;
     down = null;
+    if (Math.hypot(event.clientX-tap.x, event.clientY-tap.y) > (event.pointerType === 'touch' ? 12 : 5)) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-rect.left)/rect.width*2-1, -(event.clientY-rect.top)/rect.height*2+1);
     raycaster.setFromCamera(pointer, camera);
@@ -724,9 +771,12 @@ function initScene() {
     const hit = raycaster.intersectObject(model.car, true).find((item) => item.object.isMesh);
     if (hit?.object.userData.component) inspectComponent(hit.object.userData.component, hit.point.z >= 0 ? 1 : -1, null, hit.point);
     else if (hit && hit.object.userData.part in state) setPart(hit.object.userData.part);
-  });
+  }
+  host.addEventListener('pointerup', event => finishPointer(event), true);
+  host.addEventListener('pointercancel', event => finishPointer(event, true), true);
   let last = performance.now();
   function frame(now) {
+    if (mobile && now - last < 32) { requestAnimationFrame(frame); return; }
     const dt = Math.min(.05, (now-last)/1000);
     last = now;
     if (cameraTween) {
